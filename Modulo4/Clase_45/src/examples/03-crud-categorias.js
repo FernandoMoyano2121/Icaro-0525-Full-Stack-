@@ -52,6 +52,38 @@ async function crearCategoria(nombre, descripcion) {
   return nueva;
 }
 
+// =============================================================================
+// UPDATE — Modificar una categoría existente
+// =============================================================================
+async function actualizarCategoria(id, nombre, descripcion) {
+  const categoria = await Categoria.findByPk(id);
+
+  if (!categoria) {
+    console.log(`No se puede actualizar: categoría con ID ${id} no encontrada.`);
+    return null;
+  }
+
+  await categoria.update({ nombre, descripcion });
+  console.log(`Categoría ${id} actualizada: ${categoria.nombre}`);
+  return categoria;
+}
+
+// =============================================================================
+// DELETE — Eliminar una categoría
+// =============================================================================
+async function eliminarCategoria(id) {
+  const categoria = await Categoria.findByPk(id);
+
+  if (!categoria) {
+    console.log(`No se puede eliminar: categoría con ID ${id} no encontrada.`);
+    return false;
+  }
+
+  await categoria.destroy();
+  console.log(`Categoría ${id} eliminada: ${categoria.nombre}`);
+  return true;
+}
+
 async function main() {
   try {
     const electronica = await crearCategoria(
@@ -82,6 +114,13 @@ async function main() {
       "Deportes",
       "Ropa deportiva, calzado y equipamiento",
     );
+
+    await actualizarCategoria(
+      gaming.id,
+      "Gaming y videojuegos",
+      "Consolas, periféricos y videojuegos",
+    );
+    await eliminarCategoria(deportes.id);
 
     await listarCategorias();
   } catch (error) {

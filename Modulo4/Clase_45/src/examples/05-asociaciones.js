@@ -2,11 +2,20 @@ import sequelize from "../../db/conexion.js";
 import Categoria from "../../models/Categoria.js";
 import Producto from "../../models/Producto.js";
 
+// Configuración de la relación muchos a muchos (Producto → Categoria):
+
 Producto.belongsToMany(Categoria, {
+  // - through: tabla intermedia que guarda cada vínculo entre producto y categoría.
   through: "producto_categoria",
+  // - foreignKey: columna de esa tabla que referencia al modelo desde el que se
+  //   define la asociación (Producto); aquí, producto_id.
   foreignKey: "producto_id",
+  // - otherKey: columna que referencia al modelo relacionado (Categoria); aquí,
+  //   categoria_id.
   otherKey: "categoria_id",
-  as: "categorias", //producto.categorias
+  // - as: alias de la asociación; permite acceder a producto.categorias y usar
+  //   ese alias en consultas con include.
+  as: "categorias",
 });
 
 Categoria.belongsToMany(Producto, {
@@ -103,11 +112,14 @@ async function main() {
     // Es necesario porque belongsToMany genera una tercera tabla que
     // el 02-sync-modelos.js no conocía (las asociaciones se declaran acá).
 
-    //Si las tablas ya estan creadas será necesario colocarle a sync la opcion
-    //{ force:true } porqué El modelo Categoria tiene unique: true en el campo nombre.
-    //Cuando corrés el script por segunda vez, insertarDatos() intenta hacer
-    //Categoria.create({ nombre: "Electrónica", ... }) pero "Electrónica"
-    // ya existe → Sequelize lanza un UniqueConstraintError con el mensaje "Validation error".
+    // force: true NO es necesario para agregar productos nuevos: elimina y
+    // vuelve a crear las tablas de los modelos asociados, incluida la tabla
+    // intermedia. Por eso también borra los productos y categorías existentes,
+    // incluso los creados en los ejemplos 03 y 04.
+    // Se usa aquí para iniciar con la base limpia y poder volver a insertar
+    // las categorías del ejemplo, cuyos nombres son únicos. Si se quieren
+    // conservar los datos, no usar force: true; sync() sin esa opción no borra
+    // las filas, aunque insertar nombres ya existentes seguirá dando error.
     await sequelize.sync({ force: true });
 
     await insertarDatos();
